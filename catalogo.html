@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo | Encanto Floricultura</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#8a9e7e;--sage-light:#c5d4bc;--cream:#f8f4ef;--dark:#2c2416;--gold:#c9a84c;--pink:#d4857a;--border:#e8e0d4}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--dark);overflow-x:hidden}
+header{position:fixed;top:0;left:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:18px 6vw;background:rgba(248,244,239,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);z-index:1000}
+.logo{font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:400;color:var(--dark);text-decoration:none}
+.logo span{color:var(--sage);font-style:italic}
+nav{display:flex;align-items:center;gap:2rem}
+nav a{text-decoration:none;color:var(--dark);font-size:.75rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;position:relative;transition:color .3s}
+nav a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--sage);transition:width .3s}
+nav a:hover{color:var(--sage)}
+nav a:hover::after{width:100%}
+.nav-hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+.nav-hamburger span{display:block;width:22px;height:1.5px;background:var(--dark);transition:transform .3s,opacity .3s}
+.nav-hamburger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.nav-hamburger.open span:nth-child(2){opacity:0}
+.nav-hamburger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.nav-mobile{display:none;position:fixed;top:65px;left:0;right:0;background:rgba(248,244,239,.97);backdrop-filter:blur(14px);padding:1.5rem 6vw 2rem;border-bottom:1px solid var(--border);flex-direction:column;gap:1.2rem;z-index:999}
+.nav-mobile.open{display:flex}
+.nav-mobile a{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--dark);text-decoration:none}
+.nav-mobile a:hover{color:var(--sage)}
+
+.catalogo-hero{padding:9rem 6vw 4rem;background:white;text-align:center;border-bottom:1px solid var(--border)}
+.section-tag{font-size:.65rem;letter-spacing:.45em;text-transform:uppercase;color:var(--sage);font-weight:500;margin-bottom:.7rem}
+.catalogo-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4rem);font-weight:400;line-height:1.1}
+.catalogo-hero h1 em{font-style:italic;color:var(--sage)}
+.catalogo-hero p{font-size:.9rem;color:#7a6e60;margin-top:.8rem;font-weight:300}
+
+.filtros-wrap{background:white;padding:1.5rem 6vw;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.filtro-label{font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:#9a8e80;font-weight:500}
+.filtro-btn{padding:.45rem 1.1rem;background:transparent;border:1px solid var(--border);color:var(--dark);font-family:'Jost',sans-serif;font-size:.75rem;font-weight:500;border-radius:50px;cursor:pointer;transition:all .3s}
+.filtro-btn:hover,.filtro-btn.ativo{background:var(--sage);color:white;border-color:var(--sage)}
+.filtro-preco{padding:.45rem 1rem;background:var(--cream);border:1px solid var(--border);color:var(--dark);font-family:'Jost',sans-serif;font-size:.75rem;border-radius:50px;cursor:pointer;margin-left:auto}
+
+.catalogo-body{padding:4rem 6vw}
+.resultado-count{font-size:.78rem;color:#9a8e80;margin-bottom:1.8rem;letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.6rem}
+
+.card{background:white;border-radius:12px;overflow:hidden;border:1px solid var(--border);transition:transform .4s cubic-bezier(.25,.8,.25,1),box-shadow .4s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(44,36,22,.12)}
+.card.oculto{display:none}
+.card-img-wrap{position:relative;width:100%;height:280px;background:white;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.img-produto{width:100%;height:100%;object-fit:contain;padding:16px;transition:transform .6s ease}
+.card:hover .img-produto{transform:scale(1.05)}
+.card-badge{position:absolute;top:.8rem;left:.8rem;background:var(--sage);color:white;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;padding:.2rem .7rem;border-radius:20px;z-index:1}
+.card-body{padding:1.3rem;display:flex;flex-direction:column;flex:1}
+.card h3{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:400;margin-bottom:.2rem}
+.card-desc{font-size:.78rem;color:#7a6e60;margin-bottom:.8rem;line-height:1.55;flex:1}
+.card-price{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--sage);margin-bottom:.9rem}
+.botoes{display:flex;gap:.6rem}
+.comprar{flex:1;padding:.65rem;background:var(--dark);color:white;border:none;font-family:'Jost',sans-serif;font-size:.7rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;border-radius:6px;cursor:pointer;transition:background .3s}
+.comprar:hover{background:var(--sage)}
+.add{width:38px;height:38px;background:var(--cream);border:1px solid var(--border);color:var(--dark);font-size:1.2rem;border-radius:6px;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center}
+.add:hover{background:var(--sage);color:white;border-color:var(--sage)}
+.nenhum{display:none;grid-column:1/-1;text-align:center;padding:4rem;color:#9a8e80;font-style:italic;font-family:'Playfair Display',serif;font-size:1.2rem}
+
+.carrinho-btn{position:fixed;right:1.5rem;bottom:1.5rem;background:var(--dark);color:white;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer;box-shadow:0 8px 28px rgba(44,36,22,.3);z-index:998;transition:background .3s,transform .3s}
+.carrinho-btn:hover{background:var(--sage);transform:scale(1.08)}
+#contador{position:absolute;top:-4px;right:-4px;background:var(--pink);color:white;border-radius:50%;width:20px;height:20px;font-size:.65rem;display:flex;align-items:center;justify-content:center;font-weight:600}
+#carrinho{position:fixed;right:-380px;top:0;width:340px;height:100%;background:white;box-shadow:-8px 0 40px rgba(44,36,22,.15);padding:1.8rem;transition:right .4s cubic-bezier(.25,.8,.25,1);overflow-y:auto;z-index:1001;display:flex;flex-direction:column}
+#carrinho.ativo{right:0}
+.topo-carrinho{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.8rem;padding-bottom:1.2rem;border-bottom:1px solid var(--border)}
+.topo-carrinho h2{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:400}
+.fecharCarrinho{background:none;border:none;font-size:1.2rem;cursor:pointer;color:#9a8e80;transition:color .2s,transform .2s}
+.fecharCarrinho:hover{color:var(--dark);transform:rotate(90deg)}
+.itemCarrinho{display:flex;justify-content:space-between;align-items:center;padding:.8rem 0;border-bottom:1px solid var(--border);font-size:.85rem}
+.remover{color:var(--pink);cursor:pointer;font-size:.75rem}
+#total{font-family:'Playfair Display',serif;font-size:1.1rem;margin:1.5rem 0}
+.finalizar{width:100%;padding:1rem;background:var(--sage);color:white;border:none;font-family:'Jost',sans-serif;font-size:.75rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;border-radius:6px;cursor:pointer;transition:background .3s;margin-top:auto}
+.finalizar:hover{background:#7a8e6e}
+.produto-voando{position:fixed;width:65px;z-index:9999;pointer-events:none;transition:all .8s ease;border-radius:6px}
+
+@media(max-width:640px){
+  nav{display:none}
+  .nav-hamburger{display:flex}
+  #carrinho{width:100%;right:-110%}
+  #carrinho.ativo{right:0}
+  .filtro-preco{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+
+<header id="header">
+  <a href="index.html" class="logo">En<span>canto</span></a>
+  <nav>
+    <a href="index.html">Início</a>
+    <a href="catalogo.html">Catálogo</a>
+    <a href="meus-pedidos.html">Meus Pedidos</a>
+    <a href="auth.html" id="navAuth">Entrar</a>
+  </nav>
+  <button class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</header>
+<div class="nav-mobile" id="navMobile">
+  <a href="index.html">Início</a>
+  <a href="catalogo.html">Catálogo</a>
+  <a href="meus-pedidos.html">Meus Pedidos</a>
+  <a href="auth.html" id="navAuthMobile">Entrar</a>
+</div>
+
+<div class="catalogo-hero">
+  <p class="section-tag">Floricultura Encanto</p>
+  <h1>Nosso <em>Catálogo</em></h1>
+  <p>Encontre o buquê perfeito para cada momento especial</p>
+</div>
+
+<div class="filtros-wrap">
+  <span class="filtro-label">Filtrar:</span>
+  <button class="filtro-btn ativo" onclick="filtrar('todos',this)">Todos</button>
+  <button class="filtro-btn" onclick="filtrar('rosas',this)">Rosas</button>
+  <button class="filtro-btn" onclick="filtrar('tropicais',this)">Tropicais</button>
+  <button class="filtro-btn" onclick="filtrar('silvestres',this)">Silvestres</button>
+  <button class="filtro-btn" onclick="filtrar('especiais',this)">Especiais</button>
+  <select class="filtro-preco" onchange="filtrarPreco(this.value)">
+    <option value="todos">Qualquer preço</option>
+    <option value="ate60">Até R$ 60</option>
+    <option value="60a100">R$ 60 – R$ 100</option>
+    <option value="acima100">Acima de R$ 100</option>
+  </select>
+</div>
+
+<section class="catalogo-body">
+  <p class="resultado-count" id="count">Mostrando <strong>20</strong> produtos</p>
+  <div class="grid" id="grid">
+
+    <!-- ROSAS -->
+    <div class="card" data-cat="rosas" data-preco="75">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="rosas-vermelhas.jpg" alt="Rosas Vermelhas">
+        <span class="card-badge">Mais vendido</span>
+      </div>
+      <div class="card-body">
+        <h3>Rosas Vermelhas</h3>
+        <p class="card-desc">Símbolo eterno de amor, perfeitas para datas especiais.</p>
+        <p class="card-price">R$ 75,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Rosas Vermelhas')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Rosas Vermelhas',75)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="rosas" data-preco="60">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="rosas-rosa.jpg" alt="Rosas Cor de Rosa">
+      </div>
+      <div class="card-body">
+        <h3>Rosas Cor de Rosa</h3>
+        <p class="card-desc">Delicadas e perfumadas, transmitem carinho em cada pétala.</p>
+        <p class="card-price">R$ 60,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Rosas Cor de Rosa')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Rosas Cor de Rosa',60)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="rosas" data-preco="85">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="rosas-brancas.jpg" alt="Rosas Brancas">
+      </div>
+      <div class="card-body">
+        <h3>Rosas Brancas</h3>
+        <p class="card-desc">Pureza e elegância em um buquê clássico e atemporal.</p>
+        <p class="card-price">R$ 85,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Rosas Brancas')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Rosas Brancas',85)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="rosas" data-preco="55">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="mini-rosas.jpg" alt="Mini Rosas">
+      </div>
+      <div class="card-body">
+        <h3>Mini Rosas</h3>
+        <p class="card-desc">Delicadas e charmosas para gestos carinhosos do dia a dia.</p>
+        <p class="card-price">R$ 55,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Mini Rosas')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Mini Rosas',55)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="rosas" data-preco="110">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="rosas-mistas.jpg" alt="Buquê de Rosas Mistas">
+        <span class="card-badge">Exclusivo</span>
+      </div>
+      <div class="card-body">
+        <h3>Buquê de Rosas Mistas</h3>
+        <p class="card-desc">Composição harmoniosa de rosas em tons variados.</p>
+        <p class="card-price">R$ 110,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Buquê de Rosas Mistas')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Buquê de Rosas Mistas',110)">+</button></div>
+      </div>
+    </div>
+
+    <!-- SILVESTRES -->
+    <div class="card" data-cat="silvestres" data-preco="55">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="lirios.jpg" alt="Lírios Brancos">
+      </div>
+      <div class="card-body">
+        <h3>Lírios Brancos</h3>
+        <p class="card-desc">Elegância e pureza em cada pétala, ideais para momentos únicos.</p>
+        <p class="card-price">R$ 55,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Lírios Brancos')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Lírios Brancos',55)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="silvestres" data-preco="65">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="tulipas.jpg" alt="Tulipas Coloridas">
+      </div>
+      <div class="card-body">
+        <h3>Tulipas Coloridas</h3>
+        <p class="card-desc">Alegria e frescor em cores vibrantes que encantam qualquer espaço.</p>
+        <p class="card-price">R$ 65,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Tulipas Coloridas')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Tulipas Coloridas',65)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="silvestres" data-preco="50">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="lavanda.jpg" alt="Lavanda">
+      </div>
+      <div class="card-body">
+        <h3>Lavanda</h3>
+        <p class="card-desc">Perfume inigualável e visual delicado para ambientes especiais.</p>
+        <p class="card-price">R$ 50,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Lavanda')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Lavanda',50)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="silvestres" data-preco="58">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="cravos.jpg" alt="Cravos Coloridos">
+      </div>
+      <div class="card-body">
+        <h3>Cravos Coloridos</h3>
+        <p class="card-desc">Duradouros e perfumados, com elegância discreta e sofisticada.</p>
+        <p class="card-price">R$ 58,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Cravos Coloridos')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Cravos Coloridos',58)">+</button></div>
+      </div>
+    </div>
+
+    <!-- TROPICAIS -->
+    <div class="card" data-cat="tropicais" data-preco="70">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="girassois.jpg" alt="Girassóis">
+      </div>
+      <div class="card-body">
+        <h3>Girassóis</h3>
+        <p class="card-desc">Alegria e calor do verão em um buquê que ilumina qualquer dia.</p>
+        <p class="card-price">R$ 70,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Girassóis')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Girassóis',70)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="tropicais" data-preco="80">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="campestre.jpg" alt="Buquê Campestre">
+        <span class="card-badge">Novo</span>
+      </div>
+      <div class="card-body">
+        <h3>Buquê Campestre</h3>
+        <p class="card-desc">Mistura de flores silvestres cheia de vida, cor e personalidade.</p>
+        <p class="card-price">R$ 80,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Buquê Campestre')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Buquê Campestre',80)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="tropicais" data-preco="75">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="heliconia.jpg" alt="Helicônias">
+        <span class="card-badge">Tropical</span>
+      </div>
+      <div class="card-body">
+        <h3>Helicônias</h3>
+        <p class="card-desc">Exóticas e vibrantes, trazem o charme tropical para qualquer ambiente.</p>
+        <p class="card-price">R$ 75,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Helicônias')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Helicônias',75)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="tropicais" data-preco="88">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="anthurio.jpg" alt="Antúrios Vermelhos">
+        <span class="card-badge">Exótico</span>
+      </div>
+      <div class="card-body">
+        <h3>Antúrios Vermelhos</h3>
+        <p class="card-desc">Flores tropicais sofisticadas com brilho natural e presença marcante.</p>
+        <p class="card-price">R$ 88,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Antúrios Vermelhos')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Antúrios Vermelhos',88)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="tropicais" data-preco="90">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="campo.jpg" alt="Flores do Campo">
+      </div>
+      <div class="card-body">
+        <h3>Flores do Campo</h3>
+        <p class="card-desc">Natureza e simplicidade em um buquê cheio de personalidade.</p>
+        <p class="card-price">R$ 90,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Flores do Campo')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Flores do Campo',90)">+</button></div>
+      </div>
+    </div>
+
+    <!-- ESPECIAIS -->
+    <div class="card" data-cat="especiais" data-preco="95">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="peonias.jpg" alt="Peônias Rosas">
+        <span class="card-badge">Especial</span>
+      </div>
+      <div class="card-body">
+        <h3>Peônias Rosas</h3>
+        <p class="card-desc">Delicadas e perfumadas, a escolha perfeita para momentos únicos.</p>
+        <p class="card-price">R$ 95,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Peônias Rosas')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Peônias Rosas',95)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="especiais" data-preco="120">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="orquideas.jpg" alt="Orquídeas">
+        <span class="card-badge">Premium</span>
+      </div>
+      <div class="card-body">
+        <h3>Orquídeas</h3>
+        <p class="card-desc">Sofisticação e beleza em flores duradouras e únicas.</p>
+        <p class="card-price">R$ 120,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Orquídeas')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Orquídeas',120)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="especiais" data-preco="130">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="nupcial.jpg" alt="Arranjo Nupcial">
+        <span class="card-badge">Nupcial</span>
+      </div>
+      <div class="card-body">
+        <h3>Arranjo Nupcial</h3>
+        <p class="card-desc">Criado para o grande dia. Elegância e romantismo em cada detalhe.</p>
+        <p class="card-price">R$ 130,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Arranjo Nupcial')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Arranjo Nupcial',130)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="especiais" data-preco="150">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="premium.jpg" alt="Buquê Premium">
+        <span class="card-badge">Premium</span>
+      </div>
+      <div class="card-body">
+        <h3>Buquê Premium</h3>
+        <p class="card-desc">O melhor da nossa floricultura em um arranjo exclusivo e sofisticado.</p>
+        <p class="card-price">R$ 150,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Buquê Premium')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Buquê Premium',150)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="especiais" data-preco="175">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="cesta.jpg" alt="Cesta de Flores Luxo">
+        <span class="card-badge">Premium</span>
+      </div>
+      <div class="card-body">
+        <h3>Cesta de Flores Luxo</h3>
+        <p class="card-desc">Cesta com as flores mais especiais da estação, montada com muito cuidado.</p>
+        <p class="card-price">R$ 175,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Cesta de Flores Luxo')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Cesta de Flores Luxo',175)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="silvestres" data-preco="45">
+      <div class="card-img-wrap">
+        <img class="img-produto" src="margaridas.jpg" alt="Margaridas">
+      </div>
+      <div class="card-body">
+        <h3>Margaridas</h3>
+        <p class="card-desc">Frescas e alegres, transmitem leveza e despreocupação em cada pétala.</p>
+        <p class="card-price">R$ 45,00</p>
+        <div class="botoes"><button class="comprar" onclick="comprarProtegido('Margaridas')">Comprar</button><button class="add" onclick="animarCarrinho(event,'Margaridas',45)">+</button></div>
+      </div>
+    </div>
+
+    <p class="nenhum" id="nenhum">Nenhum produto encontrado para este filtro.</p>
+  </div>
+</section>
+
+<div class="carrinho-btn" onclick="abrirCarrinho()">🛒<span id="contador">0</span></div>
+<div id="carrinho">
+  <div class="topo-carrinho"><h2>Seu Carrinho</h2><button class="fecharCarrinho" onclick="abrirCarrinho()">✕</button></div>
+  <div id="itensCarrinho"></div>
+  <h3 id="total"></h3>
+  <button class="finalizar" onclick="finalizarCompra()">Finalizar compra →</button>
+</div>
+
+<script src="auth.js"></script>
+<script src="script.js"></script>
+<script>
+  document.getElementById('hamburger').addEventListener('click', function() {
+    this.classList.toggle('open');
+    document.getElementById('navMobile').classList.toggle('open');
+  });
+  document.querySelectorAll('.nav-mobile a').forEach(a => {
+    a.addEventListener('click', () => {
+      document.getElementById('hamburger').classList.remove('open');
+      document.getElementById('navMobile').classList.remove('open');
+    });
+  });
+
+  function comprarProtegido(produto) {
+    if (!exigirLogin('catalogo.html')) return;
+    comprar(produto);
+  }
+
+  let filtroCategoria = 'todos';
+  let filtroPreco     = 'todos';
+
+  function filtrar(cat, btn) {
+    filtroCategoria = cat;
+    document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('ativo'));
+    btn.classList.add('ativo');
+    aplicarFiltros();
+  }
+  function filtrarPreco(val) { filtroPreco = val; aplicarFiltros(); }
+  function aplicarFiltros() {
+    const cards = document.querySelectorAll('.card[data-cat]');
+    let visiveis = 0;
+    cards.forEach(card => {
+      const cat    = card.dataset.cat;
+      const preco  = parseInt(card.dataset.preco);
+      const catOk  = filtroCategoria === 'todos' || cat === filtroCategoria;
+      let precoOk  = true;
+      if      (filtroPreco === 'ate60')    precoOk = preco <= 60;
+      else if (filtroPreco === '60a100')   precoOk = preco >= 60 && preco <= 100;
+      else if (filtroPreco === 'acima100') precoOk = preco > 100;
+      if (catOk && precoOk) { card.classList.remove('oculto'); visiveis++; }
+      else                    card.classList.add('oculto');
+    });
+    document.getElementById('count').innerHTML = `Mostrando <strong>${visiveis}</strong> produto${visiveis !== 1 ? 's' : ''}`;
+    document.getElementById('nenhum').style.display = visiveis === 0 ? 'block' : 'none';
+  }
+</script>
+</body>
+</html>
